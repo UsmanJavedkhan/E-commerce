@@ -1,3 +1,4 @@
+
 import Card from '@mui/material/Card';
 import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
@@ -6,8 +7,12 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Rating from '@mui/material/Rating';
 import { useNavigate } from "react-router-dom";
+import IconButton from "@mui/material/IconButton";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import Stack from "@mui/material/Stack";
 
-export function MediaCard({ card_data, addToCart }) {
+export function MediaCard({ card_data, addToCart, onEdit, onDelete }) {
   const navigate = useNavigate();
   return (
     <Card sx={{ maxWidth: 345 }}>
@@ -15,7 +20,7 @@ export function MediaCard({ card_data, addToCart }) {
       <CardMedia
         component="img"
         sx={{ height: 200, objectFit: "contain", p: 2 }}
-        image={card_data.thumbnail || card_data.images?.[0]}
+        image={card_data.thumbnail || card_data.images?.[0] || "/placeholder.png"}
         alt={card_data.title}
       />
 
@@ -42,13 +47,24 @@ export function MediaCard({ card_data, addToCart }) {
       </CardContent>
 
       {/* Buttons */}
-      <CardActions>
-        <Button size="small" onClick={() => addToCart(card_data)}>
-          Add to Cart
-        </Button>
-           <Button size="small" onClick={() => navigate(`/product/${card_data.id}`)}>
-  Details
-</Button>
+      <CardActions sx={{ justifyContent: "space-between" }}>
+        <Stack direction="row" spacing={1}>
+          <Button size="small" onClick={() => addToCart(card_data)}>
+            Add to Cart
+          </Button>
+          <Button size="small" onClick={() => navigate(`/product/${card_data.id}`)}>
+            Details
+          </Button>
+        </Stack>
+
+        <Stack direction="row">
+          <IconButton size="small" onClick={() => onEdit && onEdit(card_data)}>
+            <EditIcon fontSize="small" />
+          </IconButton>
+          <IconButton size="small" onClick={() => onDelete && onDelete(card_data)}>
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Stack>
       </CardActions>
     </Card>
   );

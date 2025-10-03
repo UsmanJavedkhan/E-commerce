@@ -9,7 +9,6 @@ import {
   Grid,
 } from "@mui/material";
 import axios from "axios";
-import PrimarySearchAppBar from "./NavBar";
 
 export default function ProductDetails({card_data, addToCart}) {
   const { id } = useParams();
@@ -19,20 +18,67 @@ export default function ProductDetails({card_data, addToCart}) {
   const [selectedImage, setSelectedImage] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // useEffect(() => {
+  //   const fetchProduct = async () => {
+  //     try {
+  //       const res = await axios.get(`https://dummyjson.com/products/${id}`);
+  //       setProduct(res.data);
+  //       setSelectedImage(res.data.images[0]); 
+  //     } catch (err) {
+  //       console.error("Failed to fetch product", err);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchProduct();
+  // }, [id]);
+
+
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        const res = await axios.get(`https://dummyjson.com/products/${id}`);
-        setProduct(res.data);
-        setSelectedImage(res.data.images[0]); // default image
-      } catch (err) {
-        console.error("Failed to fetch product", err);
-      } finally {
+  const fetchProduct = async () => {
+    setLoading(true);
+    try {
+      // handle local products
+      if (String(id).startsWith("local-")) {
+        const userProducts = JSON.parse(localStorage.getItem("user_products") || "[]");
+        const found = userProducts.find((p) => p.id === id);
+        if (found) {
+          setProduct(found);
+          setSelectedImage(found.images?.[0] || found.thumbnail || "");
+        } else {
+          setProduct(null);
+        }
         setLoading(false);
+        return;
       }
-    };
-    fetchProduct();
-  }, [id]);
+
+      // For API ids, first check if edited or deleted in local storage
+      const edited = JSON.parse(localStorage.getItem("edited_products") || "{}");
+      const deleted = JSON.parse(localStorage.getItem("deleted_product_ids") || "[]");
+      if (deleted.includes(String(id))) {
+        setProduct(null);
+        setLoading(false);
+        return;
+      }
+
+      // fetch from API
+      const res = await axios.get(`https://dummyjson.com/products/${id}`);
+      let fetched = res.data;
+      // apply edit if exists
+      if (edited[String(id)]) {
+        fetched = { ...fetched, ...edited[String(id)] };
+      }
+      setProduct(fetched);
+      setSelectedImage(fetched.images?.[0] || fetched.thumbnail || "");
+    } catch (err) {
+      console.error("Failed to fetch product", err);
+      setProduct(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchProduct();
+}, [id]);
 
   if (loading) {
     return (
@@ -60,14 +106,14 @@ export default function ProductDetails({card_data, addToCart}) {
 
   return (
     <>
-      {/* Navbar always visible */}
+
      
 
       <Box sx={{ p: 4, mt: 8 }}>
         <Grid container spacing={4}>
-          {/* Left: Gallery */}
+         
           <Grid item xs={12} md={6}>
-            {/* Main Image */}
+          
             <Box
               component="img"
               src={selectedImage}

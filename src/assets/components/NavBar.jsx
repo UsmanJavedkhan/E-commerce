@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { styled, alpha } from "@mui/material/styles";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
@@ -13,13 +13,10 @@ import Menu from "@mui/material/Menu";
 import Drawer from "@mui/material/Drawer";
 import SearchIcon from "@mui/icons-material/Search";
 import AccountCircle from "@mui/icons-material/AccountCircle";
-import MailIcon from "@mui/icons-material/Mail";
-import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoreIcon from "@mui/icons-material/MoreVert";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { useNavigate } from "react-router-dom";
-import DisplayCart from "./DisplayCart"; // 👈 Add this import at the top
-
+import DisplayCart from "./DisplayCart";
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -51,7 +48,6 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   color: "inherit",
   "& .MuiInputBase-input": {
     padding: theme.spacing(1, 1, 1, 0),
-    // vertical padding + font size from searchIcon
     paddingLeft: `calc(1em + ${theme.spacing(4)})`,
     transition: theme.transitions.create("width"),
     width: "100%",
@@ -61,54 +57,59 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export default function PrimarySearchAppBar({ cart, setCart }) {
-  const [anchorEl, setAnchorEl] = React.useState(null);
-  const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState(null);
+export default function PrimarySearchAppBar({ cart, setCart, onSearchResults }) {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
 
   const isMenuOpen = Boolean(anchorEl);
   const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
 
-  const handleProfileMenuOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
+  // ✅ Debounced search with DummyJSON API
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      if (searchTerm.trim() !== "") {
+        fetch(`https://dummyjson.com/products/search?q=${searchTerm}`)
+          .then((res) => res.json())
+          .then((data) => {
+            onSearchResults(data.products || []); // pass back to parent
+          })
+          .catch((err) => console.error("Error fetching search results:", err));
+      } else {
+        // if input cleared, fetch all products again
+        fetch("https://dummyjson.com/products")
+          .then((res) => res.json())
+          .then((data) => onSearchResults(data.products));
+      }
+    }, 500); // debounce delay
 
-  const handleMobileMenuClose = () => {
-    setMobileMoreAnchorEl(null);
-  };
+    return () => clearTimeout(delayDebounce);
+  }, [searchTerm, onSearchResults]);
 
+  // Menu functions
+  const handleProfileMenuOpen = (event) => setAnchorEl(event.currentTarget);
+  const handleMobileMenuClose = () => setMobileMoreAnchorEl(null);
   const handleMenuClose = () => {
     setAnchorEl(null);
     handleMobileMenuClose();
   };
-
-  const handleMobileMenuOpen = (event) => {
-    setMobileMoreAnchorEl(event.currentTarget);
-  };
+  const handleMobileMenuOpen = (event) => setMobileMoreAnchorEl(event.currentTarget);
 
   const menuId = "primary-search-account-menu";
   const renderMenu = (
     <Menu
       anchorEl={anchorEl}
-      anchorOrigin={{
-        vertical: "top",
-        horizontal: "right",
-      }}
+      anchorOrigin={{ vertical: "top", horizontal: "right" }}
       id={menuId}
       keepMounted
-      transformOrigin={{
-        vertical: "top",
-        horizontal: "right",
-      }}
+      transformOrigin={{ vertical: "top", horizontal: "right" }}
       open={isMenuOpen}
       onClose={handleMenuClose}
     >
       <MenuItem onClick={handleMenuClose}>Profile</MenuItem>
       <MenuItem onClick={handleMenuClose}>My account</MenuItem>
-
-      {/* 🚪 Logout option */}
-
       <MenuItem
         onClick={() => {
           localStorage.removeItem("token");
@@ -125,31 +126,21 @@ export default function PrimarySearchAppBar({ cart, setCart }) {
   const renderMobileMenu = (
     <Menu
       anchorEl={mobileMoreAnchorEl}
-      anchorOrigin={{
-        vertical: "top",
-        horizontal: "right",
-      }}
+      anchorOrigin={{ vertical: "top", horizontal: "right" }}
       id={mobileMenuId}
       keepMounted
-      transformOrigin={{
-        vertical: "top",
-        horizontal: "right",
-      }}
+      transformOrigin={{ vertical: "top", horizontal: "right" }}
       open={isMobileMenuOpen}
       onClose={handleMobileMenuClose}
     >
-
-   
-      <MenuItem  onClick={() => setCartOpen(true)}>
-        <IconButton size="large" aria-label="cart" color="inherit"
-       >
+      <MenuItem onClick={() => setCartOpen(true)}>
+        <IconButton size="large" aria-label="cart" color="inherit">
           <Badge badgeContent={cart.length} color="error">
             <ShoppingCartIcon />
           </Badge>
         </IconButton>
         <p>Cart</p>
       </MenuItem>
-
       <MenuItem onClick={handleProfileMenuOpen}>
         <IconButton
           size="large"
@@ -169,14 +160,11 @@ export default function PrimarySearchAppBar({ cart, setCart }) {
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="fixed" sx={{ backgroundColor: "rgb(2, 2, 2)" }}>
         <Toolbar>
-          <Typography
-            variant="h6"
-            noWrap
-            component="div"
-            sx={{ display: { xs: "none", sm: "block" } }}
-          >
+          <Typography variant="h6" noWrap component="div" sx={{ display: { xs: "none", sm: "block" } }}>
             DiDOO'S
           </Typography>
+
+          {/* 🔎 Search Box */}
           <Search>
             <SearchIconWrapper>
               <SearchIcon />
@@ -184,29 +172,23 @@ export default function PrimarySearchAppBar({ cart, setCart }) {
             <StyledInputBase
               placeholder="Search…"
               inputProps={{ "aria-label": "search" }}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </Search>
+
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
             <MenuItem>
-        <IconButton
-  size="large"
-  aria-label="cart"
-  color="inherit"
-  onClick={() => setCartOpen(true)} // open drawer
->
-  <Badge badgeContent={cart.length} color="error">
-    <ShoppingCartIcon />
-  </Badge>
-</IconButton>
+              <IconButton size="large" aria-label="cart" color="inherit" onClick={() => setCartOpen(true)}>
+                <Badge badgeContent={cart.length} color="error">
+                  <ShoppingCartIcon />
+                </Badge>
+              </IconButton>
             </MenuItem>
-    <Drawer anchor="right" open={cartOpen} onClose={() => setCartOpen(false)}>
-  <DisplayCart
-    cart={cart}
-    setCart={setCart}
-    closeDrawer={() => setCartOpen(false)}
-  />
-</Drawer>
+            <Drawer anchor="right" open={cartOpen} onClose={() => setCartOpen(false)}>
+              <DisplayCart cart={cart} setCart={setCart} closeDrawer={() => setCartOpen(false)} />
+            </Drawer>
             <IconButton
               size="large"
               edge="end"
