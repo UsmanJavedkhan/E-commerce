@@ -228,19 +228,28 @@ function AllCards({ addToCart }) {
     <>
       <HeroSection />
 
-      {/* Add Product button top-right */}
-      <Box sx={{ position: "fixed", top: 100, right: 24, zIndex: 1300 }}>
-        <Tooltip title="Add Product">
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={openAddForm}
-            sx={{ borderRadius: 3 }}
-          >
-            Add Product
-          </Button>
-        </Tooltip>
-      </Box>
+   {/* Add Product button top-right */}
+<Box sx={{ display: "flex", justifyContent: "flex-end", marginTop: "20px",marginRight:"20px" }}>
+  <Tooltip title="Add Product">
+    <Button
+      variant="contained"
+      startIcon={<AddIcon />}
+      onClick={openAddForm}
+      sx={{
+        borderRadius: 3,
+         backgroundColor: "#00ADB5", 
+        color: "#fff",  
+        paddingY:"10px",         
+        '&:hover': {
+         backgroundColor: "#00CED1", 
+        },
+      }}
+    >
+      Add Product
+    </Button>
+  </Tooltip>
+</Box>
+
 
       <Box className="flex flex-col md:flex-row">
         <Box
@@ -249,9 +258,11 @@ function AllCards({ addToCart }) {
             display: { xs: "none", md: "block" },
             borderLeft: "1px solid #ddd",
             position: "sticky",
+            overflowY:"auto",
+            overflowX:"hidden",
             top: 80,
             alignSelf: "flex-start",
-            height: "fit-content",
+            height: "90vh",
           }}
         >
           {CategoryList}
@@ -280,23 +291,26 @@ function AllCards({ addToCart }) {
 
         {/* Left: Products */}
         <Box sx={{ flex: 1, p: 2 }}>
-          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 p-4">
-            {loading ? (
-              <div className="col-span-3 flex justify-center items-center h-40">
-                <CircularProgress />
-              </div>
-            ) : (
-              data.map((item, index) => (
-                <MediaCard
-                  key={item.id || index}
-                  card_data={item}
-                  addToCart={addToCart}
-                  onEdit={openEditForm}
-                  onDelete={handleDeleteProduct}
-                />
-              ))
-            )}
-          </div>
+           
+       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 p-6">
+  {loading ? (
+    <div className="col-span-3 flex justify-center items-center h-40">
+      <CircularProgress />
+    </div>
+  ) : (
+    data.map((item, index) => (
+      <div key={item.id || index} className="flex justify-center">
+        <MediaCard
+          card_data={item}
+          addToCart={addToCart}
+          onEdit={openEditForm}
+          onDelete={handleDeleteProduct}
+        />
+      </div>
+    ))
+  )}
+</div>
+
 
           {/* Pagination */}
           <div className="flex justify-center mt-6 space-x-2 items-center">

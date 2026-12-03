@@ -177,14 +177,27 @@ export default function ProductDetails({card_data, addToCart}) {
             <Button
               variant="contained"
               color="primary"
-              sx={{ mr: 2 }}
+              sx={{ mr: 2 , backgroundColor: "#00ADB5"}}
                onClick={() => addToCart(product)}
             >
               Add to Cart
             </Button>
-            <Button variant="outlined" onClick={() => navigate("/")}>
-              Back to Products
-            </Button>
+           <Button
+  variant="outlined"
+  onClick={() => navigate("/")}
+  sx={{
+    backgroundColor: "#00ADB5",
+    color: "white",
+    borderColor: "#00ADB5",
+    "&:hover": {
+      backgroundColor: "#0099A5",
+      borderColor: "#0099A5",
+    },
+  }}
+>
+  Back to Products
+</Button>
+
           </Grid>
         </Grid>
       </Box>

@@ -11,6 +11,7 @@ import DisplayCart from "./assets/components/DisplayCart";
 import Login from "./assets/components/Login";
 import axios from "axios";
 import ProductDetails from "./assets/components/ProductDetails";
+import PaymentForm from "./assets/components/PaymentForm";
 
 export default function App() {
   const [cart, setCart] = useState(() => {
@@ -34,29 +35,68 @@ export default function App() {
       localStorage.setItem("cart", JSON.stringify(cart));
     }
   }, [cart, user]);
+const addToCart = async (item) => {
+  if (!user) {
+    alert("Please login first 🚪");
+    return;
+  }
 
-  const addToCart = async (item) => {
-    if (!user) {
-      alert("Please login first 🚪");
-      return;
-    }
-    const updatedCart = [...cart, item];
-    setCart(updatedCart);
+  setCart((prevCart) => {
+    // Check if product already exists
+    const existingIndex = prevCart.findIndex((p) => p.id === item.id);
 
-    try {
-      await axios.post("https://dummyjson.com/carts", {
-        userId: 1, 
-        date: new Date().toISOString().slice(0, 10),
-        products: updatedCart.map((p) => ({
-          productId: p.id,
-          quantity: 1,
-        })),
-      });
-      console.log("Cart synced ✅");
-    } catch (err) {
-      console.error("Cart sync failed:", err);
+    if (existingIndex !== -1) {
+      // Increase quantity if exists
+      const updatedCart = [...prevCart];
+      updatedCart[existingIndex] = {
+        ...updatedCart[existingIndex],
+        quantity: (updatedCart[existingIndex].quantity || 1) + 1,
+      };
+      return updatedCart;
+    } else {
+      // Add new item with quantity 1
+      return [...prevCart, { ...item, quantity: 1 }];
     }
-  };
+  });
+
+  // Optional backend sync
+  try {
+    await axios.post("https://dummyjson.com/carts", {
+      userId: 1,
+      date: new Date().toISOString().slice(0, 10),
+      products: cart.map((p) => ({
+        productId: p.id,
+        quantity: p.quantity || 1,
+      })),
+    });
+    console.log("Cart synced ✅");
+  } catch (err) {
+    console.error("Cart sync failed:", err);
+  }
+};
+
+  // const addToCart = async (item) => {
+  //   if (!user) {
+  //     alert("Please login first 🚪");
+  //     return;
+  //   }
+  //   const updatedCart = [...cart, item];
+  //   setCart(updatedCart);
+
+  //   try {
+  //     await axios.post("https://dummyjson.com/carts", {
+  //       userId: 1, 
+  //       date: new Date().toISOString().slice(0, 10),
+  //       products: updatedCart.map((p) => ({
+  //         productId: p.id,
+  //         quantity: 1,
+  //       })),
+  //     });
+  //     console.log("Cart synced ✅");
+  //   } catch (err) {
+  //     console.error("Cart sync failed:", err);
+  //   }
+  // };
 
   return (
     <Router>
@@ -96,6 +136,7 @@ export default function App() {
           path="/product/:id"
           element={<ProductDetails addToCart={addToCart} />}
         />
+      <Route path="/payment" element={<PaymentForm />}/>
       </Routes>
     </Router>
   );
